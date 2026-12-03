@@ -1,0 +1,12 @@
+# Saídas de build
+/build/
+android/app/build/
+android/build/
+android/.gradle/
+.gradle/
+
+# Configuração local
+android/local.properties
+.idea/
+*.iml
+.DS_Store
