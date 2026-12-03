@@ -1,6 +1,32 @@
 # Tablet Monitor
 
-Transforma um Galaxy Tab S8 num monitor de verdade do Mac pelo cabo USB (adb). Os toques no tablet viram mouse no Mac.
+Transforma um tablet Android num monitor de verdade do Mac pelo cabo USB. Os toques no tablet viram mouse no Mac.
+Feito e testado com um Galaxy Tab S8; deve funcionar em qualquer tablet com Android 11 ou mais novo
+(o app se ajusta à resolução do tablet).
+
+## Instalar (sem compilar)
+
+**Precisa de:** Mac com macOS 13 (Ventura) ou mais novo, Intel ou Apple Silicon; tablet com Android 11+;
+um cabo USB que transmita dados (não só carga).
+
+1. **adb no Mac.** Com o [Homebrew](https://brew.sh): `brew install --cask android-platform-tools`
+2. **Depuração USB no tablet.** Em Configurações → Sobre o tablet → Informações do software, toque 7 vezes em
+   *Número de compilação* para liberar as Opções do desenvolvedor. Depois, em Configurações → Opções do
+   desenvolvedor, ligue a **Depuração USB**.
+3. **Baixe o app.** Na página de [Releases](../../releases/latest), baixe o `TabletMonitor.zip` e descompacte.
+4. **Instale.** No Terminal, rode o instalador que veio no zip:
+   ```
+   zsh ~/Downloads/TabletMonitor/install.sh
+   ```
+   Ele copia o app para `~/Applications`, faz ele abrir sozinho a cada login e tira o bloqueio do macOS
+   para apps baixados da internet. (Abrir o app com dois cliques não funciona: ele não é assinado pela Apple.)
+5. **Conecte o tablet pelo cabo.** Na primeira vez, o tablet pergunta se permite a depuração USB deste
+   computador: marque *Sempre permitir* e confirme. O app do tablet é instalado e aberto sozinho.
+6. **Libere as permissões no Mac** (veja [Permissões](#permissões-uma-vez-só)) e escolha o modo pelo ícone
+   do Tablet Monitor na barra de menus.
+
+Para desinstalar: escolha *Sair* no menu, apague `~/Applications/TabletMonitor.app` e
+`~/Library/LaunchAgents/dev.tabletmonitor.mac.plist`, e desinstale o app *Tablet Monitor* do tablet.
 
 ## Monitor nativo
 Quando o tablet conecta, o app cria um **monitor virtual do macOS** (`CGVirtualDisplay`,
@@ -43,10 +69,13 @@ CGEvent (mouse)     <-- toques ---------------  TouchTranslator
 | Segurar parado | Clique direito |
 | Dois dedos | Rolagem |
 
-## Build e instalação
+## Compilar
+Precisa das Command Line Tools do Xcode, de um JDK 17 (`JAVA_HOME`) e do Android SDK (`ANDROID_HOME`,
+padrão `~/Library/Android/sdk`).
 ```
-./build.sh     # gera build/TabletMonitor.app (com o APK dentro)
-./install.sh   # copia para ~/Applications, ativa o início no login e instala o APK
+./build.sh             # gera build/TabletMonitor.app (universal, com o APK dentro)
+./install.sh           # copia para ~/Applications, ativa o início no login e instala o APK
+./build.sh --release   # também gera build/TabletMonitor.zip para publicar numa Release
 ```
 O `build.sh` usa um overlay VFS (`mac/toolchain-fix/`) para contornar um bug das
 Command Line Tools 16: o módulo `SwiftBridging` está definido em dois arquivos.
